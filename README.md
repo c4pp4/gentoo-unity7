@@ -9,6 +9,7 @@ A Gentoo overlay for building and running the Unity7 desktop environment. It pac
 - [Additional packages list][addp]
 - [Source URIs list][uris]
 - [Join the Telegram group⬀ (the community home)][tg]
+- [G Unity⁷ Desktop for Ubuntu⬀ (a PPA with the patches of this overlay)][ppa]
 
 ---
 
@@ -25,6 +26,7 @@ A Gentoo overlay for building and running the Unity7 desktop environment. It pac
 [build]: docs/build_instructions.md
 [fork]: https://github.com/shiznix/unity-gentoo
 [gld]: https://gitlab.com/renegart/gentoo-lomiri
+[ppa]: https://launchpad.net/~c4pp4/+archive/ubuntu/g-unity7
 [preview_image]: https://raw.githubusercontent.com/c4pp4/gentoo-unity7/master/docs/assets/preview.png "Preview of Gentoo Unity⁷ Desktop"
 [preview_image_url]: https://github.com/c4pp4/gentoo-unity7/blob/master/docs/assets/preview.png
 [tg]: https://t.me/gentoo_unity7_lomiri
