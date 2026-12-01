@@ -7,14 +7,14 @@ DISTUTILS_SINGLE_IMPL=1
 DISTUTILS_USE_PEP517=setuptools
 PYTHON_COMPAT=( python3_{12..15} )
 
-UVER=
+UVER=+ds
 UREV=1
 
 inherit gnome2 distutils-r1 udev ubuntu-versionator
 
 DESCRIPTION="Simple on-screen Keyboard with macros and easy layout creation"
 HOMEPAGE="https://launchpad.net/onboard"
-SRC_URI="${SRC_URI} $(uuri "${UFILE}-${UREV}.debian.tar.xz")"
+SRC_URI="$(uuri "${UFILE}.orig.tar.xz" "${UFILE}-${UREV}.debian.tar.xz")"
 
 LICENSE="CC-BY-4.0 GPL-3+ BSD"
 SLOT="0"
