@@ -1,0 +1,60 @@
+diff -Nur a/UnityTweakTool/section/unity.py b/UnityTweakTool/section/unity.py
+--- a/UnityTweakTool/section/unity.py	2026-12-02 11:29:16.993583409 +0100
++++ b/UnityTweakTool/section/unity.py	2026-12-02 12:05:37.202249706 +0100
+@@ -305,19 +305,6 @@
+     'dependants': []
+ })
+ 
+-check_suggestions= CheckBox({
+-    'id'        : 'check_suggestions',
+-    'builder'   : Unity.builder,
+-    'schema'    : 'com.canonical.Unity.Lenses',
+-    'path'      : None,
+-    'key'       : 'remote-content-search',
+-    'type'      : 'string',
+-    'map'       : {'all':True,'none':False},
+-    'dependants': []
+-})
+-
+-
+-
+ check_show_available_apps= CheckBox({
+     'id'        : 'check_show_available_apps',
+     'builder'   : Unity.builder,
+@@ -358,7 +345,6 @@
+ DashIcons=Tab([sw_dash_blur,
+                radio_dash_blur_smart,
+                radio_dash_blur_static,
+-               check_suggestions,
+                check_show_recent_apps,
+                check_show_available_apps,
+                check_use_locate])
+diff -Nur a/data/unity.ui b/data/unity.ui
+--- a/data/unity.ui	2026-12-02 11:29:16.992149641 +0100
++++ b/data/unity.ui	2026-12-02 12:05:41.092174953 +0100
+@@ -975,25 +975,6 @@
+               </packing>
+             </child>
+             <child>
+-              <object class="GtkCheckButton" id="check_suggestions">
+-                <property name="label" translatable="yes">Search online sources</property>
+-                <property name="visible">True</property>
+-                <property name="can_focus">False</property>
+-                <property name="receives_default">False</property>
+-                <property name="tooltip_markup" translatable="yes">If enabled, the dash will get suggestions from online sources.</property>
+-                <property name="tooltip_text" translatable="yes">If enabled, the dash will get suggestions from online sources.</property>
+-                <property name="margin_left">18</property>
+-                <property name="xalign">0</property>
+-                <property name="draw_indicator">True</property>
+-                <signal name="toggled" handler="on_check_suggestions_toggled" swapped="no"/>
+-              </object>
+-              <packing>
+-                <property name="expand">False</property>
+-                <property name="fill">True</property>
+-                <property name="position">2</property>
+-              </packing>
+-            </child>
+-            <child>
+               <object class="GtkLabel" id="l_dash_lens_applications">
+                 <property name="visible">True</property>
+                 <property name="can_focus">False</property>

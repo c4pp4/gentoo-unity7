@@ -43,4 +43,5 @@ BDEPEND="
 PATCHES=(
 	"${FILESDIR}"/Remove-Software-center-and-1kB-filter-option-and-fix-100kB.patch
 	"${FILESDIR}"/Sort-photos-from-the-newest.patch
+	"${FILESDIR}"/Remove-online-search-hint.patch
 )

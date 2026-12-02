@@ -54,6 +54,14 @@ PATCHES=(
 	#  Unity computes the com.ubuntu.user-interface.desktop cursor-size, which #
 	#  unity-settings-daemon uses, from it and overwrites it at every start #
 	"${FILESDIR}"/unity-cursor-scale-factor.diff
+
+	# Remove the 'Search online sources' option. The Dash no longer searches #
+	#  online sources #
+	"${FILESDIR}"/remove-online-search.diff
+
+	# Remove the 'Show "More Suggestions"' option. The applications lens no #
+	#  longer suggests apps from the Software Center #
+	"${FILESDIR}"/remove-more-suggestions.diff
 )
 
 src_prepare() {

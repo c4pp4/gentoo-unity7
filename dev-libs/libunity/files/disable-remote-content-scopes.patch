@@ -1,0 +1,35 @@
+From eff77ebe85ecaa3d06eb20abd0a0097e37a6005b Mon Sep 17 00:00:00 2001
+From: c4pp4
+Date: Wed, 02 Dec 2026 13:02:52 +0100
+Subject: [PATCH 1/1] Always disable scopes with remote content
+
+Disable the scopes with remote content regardless of the
+remote-content-search setting, because online search has been removed
+from the Dash.
+
+Signed-off-by: c4pp4
+---
+ src/unity-scope-tracker.vala | 7 +------
+ 1 file changed, 1 insertion(+), 6 deletions(-)
+
+diff --git a/src/unity-scope-tracker.vala b/src/unity-scope-tracker.vala
+index 66ceea8..1b0c0b3 100644
+--- a/src/unity-scope-tracker.vala
++++ b/src/unity-scope-tracker.vala
+@@ -104,12 +104,7 @@ private class ScopeTracker : Object
+ 
+   private bool content_enabled (ScopeRegistry.ScopeMetadata metadata)
+   {
+-    var pref_man = PreferencesManager.get_default ();
+-    if (metadata.remote_content && pref_man.remote_content_search == PreferencesManager.RemoteContent.NONE)
+-    {
+-      return false;
+-    }
+-    return true;
++    return !metadata.remote_content;
+   }
+ 
+   private void perform_checks (ScopeRegistry.ScopeMetadata metadata,
+-- 
+2.56.1
+

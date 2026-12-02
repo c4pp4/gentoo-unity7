@@ -53,7 +53,10 @@ BDEPEND="
 	$(vala_depend)
 "
 
-PATCHES=( "${FILESDIR}"/fix-python-scope-runner.patch )
+PATCHES=(
+	"${FILESDIR}"/fix-python-scope-runner.patch
+	"${FILESDIR}"/disable-remote-content-scopes.patch
+)
 
 src_configure() {
 	local myeconfargs=(
