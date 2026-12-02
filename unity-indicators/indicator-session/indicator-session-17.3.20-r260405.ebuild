@@ -49,7 +49,9 @@ BDEPEND="
 PATCHES=(
 	# Look up the session when XDG_SESSION_ID is not set. Debian and Ubuntu #
 	#  do not pass XDG_SEAT, XDG_SEAT_PATH and XDG_SESSION_ID to systemd --user, #
-	#  which starts the service. 99unity-session of unity-base/unity passes them #
+	#  which starts the service. cinnamon-session removes XDG_SEAT and #
+	#  XDG_SESSION_ID from systemd --user when it starts, so a service started #
+	#  later in the session does not get them either #
 	"${FILESDIR}"/look-up-display-session.patch
 )
 
