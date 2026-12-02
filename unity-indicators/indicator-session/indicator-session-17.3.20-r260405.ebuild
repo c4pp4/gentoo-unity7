@@ -46,6 +46,13 @@ BDEPEND="
 	virtual/pkgconfig
 "
 
+PATCHES=(
+	# Look up the session when XDG_SESSION_ID is not set. Debian and Ubuntu #
+	#  do not pass XDG_SEAT, XDG_SEAT_PATH and XDG_SESSION_ID to systemd --user, #
+	#  which starts the service. 99unity-session of unity-base/unity passes them #
+	"${FILESDIR}"/look-up-display-session.patch
+)
+
 src_unpack() {
 	ubuntu-versionator_src_unpack
 }
