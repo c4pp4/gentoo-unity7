@@ -9,7 +9,7 @@ A Gentoo overlay for building and running the Unity7 desktop environment. It pac
 - [Additional packages list][addp]
 - [Source URIs list][uris]
 - [Join the Telegram group⬀ (the community home)][tg]
-- [G Unity⁷ Desktop for Ubuntu⬀ (a PPA with the patches of this overlay)][ppa]
+- [G Unity⁷ Desktop for Ubuntu Unity⬀ (a PPA with the patches of this overlay)][ppa]
 
 ---
 
