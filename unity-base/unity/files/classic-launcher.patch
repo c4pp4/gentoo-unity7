@@ -1,0 +1,132 @@
+From 33dcaa91e81ceb6462120fc38c5301c3a3d4bc53 Mon Sep 17 00:00:00 2001
+From: c4pp4
+Date: Thu, 3 Dec 2026 22:35:52 +0100
+Subject: [PATCH 1/1] Classic Launcher and shutdown dialog
+
+Restore the classic look of the Launcher and the shutdown dialog: the
+Launcher Icon Backlight Mode option defaults to Backlight Toggles, the
+tooltips have their glow, the quicklists have their dot pattern and
+glow, and the shutdown dialog has its classic icon size and spacing.
+
+Signed-off-by: c4pp4
+---
+ launcher/QuicklistView.cpp           | 26 ++++++++++++++++++++++++++
+ launcher/Tooltip.cpp                 | 18 ++++++++++++++++++
+ plugins/unityshell/unityshell.xml.in |  2 +-
+ shutdown/SessionButton.cpp           |  4 ++--
+ shutdown/SessionView.cpp             |  2 +-
+ 5 files changed, 48 insertions(+), 4 deletions(-)
+
+diff --git a/launcher/QuicklistView.cpp b/launcher/QuicklistView.cpp
+index f9a8365..55251f9 100644
+--- a/launcher/QuicklistView.cpp
++++ b/launcher/QuicklistView.cpp
+@@ -886,6 +886,32 @@ void ql_tint_dot_hl(cairo_t* cr,
+   cairo_rectangle(dots_cr, 2.0f, 2.0f, 1.0f, 1.0f);
+   cairo_fill(dots_cr);
+   dots_pattern = cairo_pattern_create_for_surface(dots_surf.GetSurface());
++
++  // fill path of normal context with dot-pattern
++  cairo_set_operator(cr, CAIRO_OPERATOR_OVER);
++  cairo_set_source(cr, dots_pattern);
++  cairo_pattern_set_extend(dots_pattern, CAIRO_EXTEND_REPEAT);
++  cairo_fill_preserve(cr);
++  cairo_pattern_destroy(dots_pattern);
++
++  // draw highlight
++  cairo_set_operator(cr, CAIRO_OPERATOR_OVER);
++  hl_pattern = cairo_pattern_create_radial(hl_x,
++                                           hl_y,
++                                           0.0f,
++                                           hl_x,
++                                           hl_y,
++                                           hl_size);
++  cairo_pattern_add_color_stop_rgba(hl_pattern,
++                                    0.0f,
++                                    hl_color.red,
++                                    hl_color.green,
++                                    hl_color.blue,
++                                    hl_color.alpha);
++  cairo_pattern_add_color_stop_rgba(hl_pattern, 1.0f, 1.0f, 1.0f, 1.0f, 0.0f);
++  cairo_set_source(cr, hl_pattern);
++  cairo_fill(cr);
++  cairo_pattern_destroy(hl_pattern);
+ }
+ 
+ void ql_setup(cairo_surface_t** surf,
+diff --git a/launcher/Tooltip.cpp b/launcher/Tooltip.cpp
+index 67898ee..35e88a3 100644
+--- a/launcher/Tooltip.cpp
++++ b/launcher/Tooltip.cpp
+@@ -275,6 +275,24 @@ void tint_dot_hl(cairo_t* cr,
+                         tint_color.blue,
+                         tint_color.alpha);
+   cairo_fill_preserve(cr);
++
++  // draw glow
++  hl_pattern = cairo_pattern_create_radial(hl_x,
++                                           hl_y - hl_size / 1.4f,
++                                           0.0f,
++                                           hl_x,
++                                           hl_y - hl_size / 1.4f,
++                                           hl_size);
++  cairo_pattern_add_color_stop_rgba(hl_pattern,
++                                    0.0f,
++                                    hl_color.red,
++                                    hl_color.green,
++                                    hl_color.blue,
++                                    hl_color.alpha);
++  cairo_pattern_add_color_stop_rgba(hl_pattern, 1.0f, 1.0f, 1.0f, 1.0f, 0.0f);
++  cairo_set_source(cr, hl_pattern);
++  cairo_fill(cr);
++  cairo_pattern_destroy(hl_pattern);
+ }
+ 
+ void _setup(cairo_surface_t** surf,
+diff --git a/plugins/unityshell/unityshell.xml.in b/plugins/unityshell/unityshell.xml.in
+index 61afdea..3ebf053 100644
+--- a/plugins/unityshell/unityshell.xml.in
++++ b/plugins/unityshell/unityshell.xml.in
+@@ -430,7 +430,7 @@
+                     <_long>Change how the icons in the Launcher are backlit.</_long>
+                     <min>0</min>
+                     <max>4</max>
+-                    <default>4</default>
++                    <default>1</default>
+                     <desc>
+                         <value>0</value>
+                         <_name>Backlight Always On</_name>
+diff --git a/shutdown/SessionButton.cpp b/shutdown/SessionButton.cpp
+index 6762c88..61a6e8e 100644
+--- a/shutdown/SessionButton.cpp
++++ b/shutdown/SessionButton.cpp
+@@ -132,11 +132,11 @@ void Button::UpdateTextures(std::string const& texture_prefix)
+ {
+   auto const& theme = theme::Settings::Get();
+   auto texture_path = theme->ThemedFilePath(texture_prefix, {PKGDATADIR});
+-  RawPixel const texture_size = GetDefaultMaxTextureSize(texture_path) * 0.8;
++  RawPixel const texture_size = GetDefaultMaxTextureSize(texture_path);
+   normal_tex_.Adopt(nux::CreateTexture2DFromFile(texture_path.c_str(), texture_size.CP(scale), true));
+ 
+   auto texture_highlight_path = theme->ThemedFilePath(texture_prefix + "_highlight", {PKGDATADIR});
+-  RawPixel const texture_highlight_size = GetDefaultMaxTextureSize(texture_path) * 0.8;
++  RawPixel const texture_highlight_size = GetDefaultMaxTextureSize(texture_path);
+   highlight_tex_.Adopt(nux::CreateTexture2DFromFile(texture_highlight_path.c_str(), texture_highlight_size.CP(scale), true));
+ }
+ 
+diff --git a/shutdown/SessionView.cpp b/shutdown/SessionView.cpp
+index a5667c2..422e3c9 100644
+--- a/shutdown/SessionView.cpp
++++ b/shutdown/SessionView.cpp
+@@ -39,7 +39,7 @@ namespace style
+   RawPixel const LEFT_RIGHT_PADDING = 30_em;
+   RawPixel const TOP_PADDING        = 19_em;
+   RawPixel const BOTTOM_PADDING     = 12_em;
+-  RawPixel const MAIN_SPACE         = 17_em;
++  RawPixel const MAIN_SPACE         = 10_em;
+   RawPixel const BUTTONS_SPACE      = 20_em;
+ }
+ 
+-- 
+2.56.1
+

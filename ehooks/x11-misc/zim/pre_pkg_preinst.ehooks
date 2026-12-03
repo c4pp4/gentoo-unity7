@@ -1,4 +1,13 @@
 ehooks() {
 	insinto /usr/share
 	doins -r "${EHOOKS_FILESDIR}"/icons
+
+	# Since zim 0.77.0, the panel looks for the org.zim_wiki.Zim-panel icon, #
+	#  but zim installs its ubuntu-mono icons (USE=ubuntu-mono) as zim-panel #
+	local theme
+	for theme in ubuntu-mono-dark ubuntu-mono-light; do
+		[[ -e ${ED}/usr/share/icons/${theme}/apps/22/zim-panel.svg ]] || continue
+		dosym -r /usr/share/icons/${theme}/apps/22/zim-panel.svg \
+			/usr/share/icons/${theme}/apps/22/org.zim_wiki.Zim-panel.svg
+	done
 }

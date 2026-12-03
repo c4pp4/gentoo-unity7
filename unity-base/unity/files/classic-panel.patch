@@ -1,17 +1,27 @@
-From e614730587b053823453f65cd53cad168dd4952a Mon Sep 17 00:00:00 2001
+From eae15530babf8957db892f9d2edbe070488301c2 Mon Sep 17 00:00:00 2001
 From: c4pp4
-Date: Thu, 22 Oct 2026 04:30:58 +0200
+Date: Thu, 3 Dec 2026 22:25:02 +0100
 Subject: [PATCH 1/1] Classic non-transparent panel with shadow
 
-Make the top panel non-transparent and draw the panel shadow below or
-over the windows as in the classic Unity.
+Make the top panel 24 px high and non-transparent as in the classic
+Unity, and draw its shadow below or over the windows. Restore the
+classic spacing around the window buttons, the window title, the
+indicators and the tray icons, and let the tray icons use the full
+panel height again. Give the Panel Opacity option its classic default
+of 1.0 and minimum of 0.0.
 
 Signed-off-by: c4pp4
 ---
  panel/PanelController.cpp             |  2 +-
+ panel/PanelIndicatorsView.h           |  2 +-
+ panel/PanelMenuView.cpp               |  4 +-
+ panel/PanelTray.cpp                   |  4 +-
  panel/PanelView.cpp                   |  2 +-
  plugins/unityshell/src/unityshell.cpp | 64 +++++++++++++++++++++++++++
- 3 files changed, 66 insertions(+), 2 deletions(-)
+ plugins/unityshell/unityshell.xml.in  |  4 +-
+ unity-shared/OverlayWindowButtons.cpp |  2 +-
+ unity-shared/PanelStyle.cpp           |  4 +-
+ 9 files changed, 76 insertions(+), 12 deletions(-)
 
 diff --git a/panel/PanelController.cpp b/panel/PanelController.cpp
 index c6496b7..f24eb46 100644
@@ -26,6 +36,56 @@ index c6496b7..f24eb46 100644
    , opacity_maximized_toggle_(false)
  {
    UScreen* screen = UScreen::GetDefault();
+diff --git a/panel/PanelIndicatorsView.h b/panel/PanelIndicatorsView.h
+index 8e3a1ec..bb11df4 100644
+--- a/panel/PanelIndicatorsView.h
++++ b/panel/PanelIndicatorsView.h
+@@ -52,7 +52,7 @@ public:
+   typedef PanelIndicatorEntryView::IndicatorEntryType IndicatorEntryType;
+ 
+   PanelIndicatorEntryView* AddEntry(indicator::Entry::Ptr const& entry,
+-                                    int padding = 9,
++                                    int padding = 5,
+                                     IndicatorEntryPosition pos = AUTO,
+                                     IndicatorEntryType type = IndicatorEntryType::INDICATOR);
+   void RemoveEntry(indicator::Entry::Ptr const&);
+diff --git a/panel/PanelMenuView.cpp b/panel/PanelMenuView.cpp
+index abaa420..2bcdd49 100644
+--- a/panel/PanelMenuView.cpp
++++ b/panel/PanelMenuView.cpp
+@@ -45,8 +45,8 @@ DECLARE_LOGGER(logger, "unity.panel.menu");
+ 
+ namespace
+ {
+-  const RawPixel MAIN_LEFT_PADDING = 13_em;
+-  const RawPixel TITLE_PADDING = 1_em;
++  const RawPixel MAIN_LEFT_PADDING = 4_em;
++  const RawPixel TITLE_PADDING = 2_em;
+   const RawPixel MENUBAR_PADDING = 4_em;
+   const int MENU_ENTRIES_PADDING = 6;
+ 
+diff --git a/panel/PanelTray.cpp b/panel/PanelTray.cpp
+index afdf7d4..c4c4a30 100644
+--- a/panel/PanelTray.cpp
++++ b/panel/PanelTray.cpp
+@@ -29,7 +29,7 @@ DECLARE_LOGGER(logger, "unity.panel.tray");
+ namespace
+ {
+ const std::string SETTINGS_NAME = "com.canonical.Unity.Panel";
+-const int PADDING = 12;
++const int PADDING = 3;
+ const std::array<std::string, 2> WHITELIST {{ "JavaEmbeddedFrame", "Wine" }};
+ }
+ 
+@@ -63,7 +63,7 @@ PanelTray::PanelTray(int monitor)
+                                    GTK_ORIENTATION_HORIZONTAL,
+                                    (NaTrayFilterCallback)FilterTrayCallback,
+                                    this);
+-    na_tray_set_icon_size(tray_, panel_height-6);
++    na_tray_set_icon_size(tray_, panel_height);
+ 
+     icon_removed_signal_.Connect(na_tray_get_manager(tray_), "tray_icon_removed",
+                                  sigc::mem_fun(this, &PanelTray::OnTrayIconRemoved));
 diff --git a/panel/PanelView.cpp b/panel/PanelView.cpp
 index 1a54ab1..89fc9ed 100644
 --- a/panel/PanelView.cpp
@@ -117,6 +177,49 @@ index 38f433a..ff739f6 100644
    return ret;
  }
  
+diff --git a/plugins/unityshell/unityshell.xml.in b/plugins/unityshell/unityshell.xml.in
+index 61afdea..0588bd8 100644
+--- a/plugins/unityshell/unityshell.xml.in
++++ b/plugins/unityshell/unityshell.xml.in
+@@ -104,8 +104,8 @@
+                 <option name="panel_opacity" type="float">
+                     <_short>Panel Opacity</_short>
+                     <_long>The opacity of the Panel background.</_long>
+-                    <default>0.75</default>
+-                    <min>0.1</min>
++                    <default>1.0</default>
++                    <min>0.0</min>
+                     <max>1.0</max>
+                     <precision>0.01</precision>
+                 </option>
+diff --git a/unity-shared/OverlayWindowButtons.cpp b/unity-shared/OverlayWindowButtons.cpp
+index 6b17182..c373ad1 100644
+--- a/unity-shared/OverlayWindowButtons.cpp
++++ b/unity-shared/OverlayWindowButtons.cpp
+@@ -23,7 +23,7 @@
+ 
+ namespace
+ {
+-  const int MAIN_LEFT_PADDING = 6;
++  const int MAIN_LEFT_PADDING = 4;
+   const int MENUBAR_PADDING = 4;
+ }
+ 
+diff --git a/unity-shared/PanelStyle.cpp b/unity-shared/PanelStyle.cpp
+index 92d6751..e2fb22d 100644
+--- a/unity-shared/PanelStyle.cpp
++++ b/unity-shared/PanelStyle.cpp
+@@ -41,8 +41,8 @@ Style* style_instance = nullptr;
+ 
+ DECLARE_LOGGER(logger, "unity.panel.style");
+ const int BUTTONS_SIZE = 16;
+-const int BUTTONS_PADDING = 9;
+-const int BASE_PANEL_HEIGHT = 30;
++const int BUTTONS_PADDING = 1;
++const int BASE_PANEL_HEIGHT = 24;
+ const std::string PANEL_STYLE_CSS_NAME = "UnityPanelWidget";
+ 
+ inline std::string button_id(std::string const& prefix, double scale, WindowButtonType type, WindowState ws)
 -- 
-2.55.0
+2.56.1
 

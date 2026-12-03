@@ -1,22 +1,25 @@
-From 1f1ceb8174472ad562d3cc0c91b8cd62fa767442 Mon Sep 17 00:00:00 2001
+From e1b2f593cb3e7b9355dabcb9adaf5fe50ed08f77 Mon Sep 17 00:00:00 2001
 From: c4pp4
-Date: Thu, 22 Oct 2026 04:30:58 +0200
+Date: Thu, 3 Dec 2026 22:25:02 +0100
 Subject: [PATCH 1/1] Classic horizontal Dash with bottom scope bar
 
-Restore the classic Dash layout: the Dash width depends on the screen
-width, the scope bar is at the bottom, the search bar uses the previous
-font and background and the category headers have no extra margin.
+Restore the classic Dash: the Dash width depends on the screen width,
+the scope bar is at the bottom, the search bar uses the previous font
+and background, the category headers have their gradient background
+and no extra margin, and the blur behind the Dash and the HUD has the
+classic strength.
 
 Signed-off-by: c4pp4
 ---
- dash/DashView.cpp          | 25 +++++++++++++--
- dash/PlacesGroup.cpp       |  4 ---
- dash/ScopeBar.cpp          |  2 +-
- unity-shared/DashStyle.cpp |  5 ---
- unity-shared/DashStyle.h   |  2 --
- unity-shared/SearchBar.cpp | 65 ++++++++++++++++++++++++++++++++++++--
- unity-shared/SearchBar.h   |  1 +
- 7 files changed, 86 insertions(+), 18 deletions(-)
+ dash/DashView.cpp                       | 25 ++++++++--
+ dash/PlacesGroup.cpp                    | 18 +++++--
+ dash/ScopeBar.cpp                       |  2 +-
+ unity-shared/BackgroundEffectHelper.cpp |  2 +-
+ unity-shared/DashStyle.cpp              |  5 --
+ unity-shared/DashStyle.h                |  2 -
+ unity-shared/SearchBar.cpp              | 65 +++++++++++++++++++++++--
+ unity-shared/SearchBar.h                |  1 +
+ 8 files changed, 101 insertions(+), 19 deletions(-)
 
 diff --git a/dash/DashView.cpp b/dash/DashView.cpp
 index 0fd0597..407d4fe 100644
@@ -85,7 +88,7 @@ index 0fd0597..407d4fe 100644
    return nux::Geometry(0, vertical_offset, width, height);
  }
 diff --git a/dash/PlacesGroup.cpp b/dash/PlacesGroup.cpp
-index b83be9b..7a1f8db 100755
+index b83be9b..3eb5b9e 100755
 --- a/dash/PlacesGroup.cpp
 +++ b/dash/PlacesGroup.cpp
 @@ -52,9 +52,6 @@ namespace
@@ -106,6 +109,27 @@ index b83be9b..7a1f8db 100755
  
    _icon->SetMinMaxSize(icon_size, icon_size);
  
+@@ -495,6 +491,20 @@ void PlacesGroup::Draw(nux::GraphicsEngine& graphics_engine,
+     _focus_layer->Renderlayer(graphics_engine);
+   }
+ 
++  if (_background_layer)
++  {
++    nux::Geometry bg_geo = base;
++    int bg_width = _background_layer->GetDeviceTexture()->GetWidth();
++    bg_geo.x = std::max(bg_geo.width - bg_width, 0);
++
++    // to render into a space left over by the scrollview (1 has NOT to be scaled)
++    bg_geo.width = std::min(bg_width, bg_geo.GetWidth()) + 1;
++    bg_geo.height = _background_layer->GetDeviceTexture()->GetHeight();
++
++    _background_layer->SetGeometry(bg_geo);
++    _background_layer->Renderlayer(graphics_engine);
++  }
++
+   graphics_engine.PopClippingRectangle();
+ }
+ 
 diff --git a/dash/ScopeBar.cpp b/dash/ScopeBar.cpp
 index 5bba477..027675c 100644
 --- a/dash/ScopeBar.cpp
@@ -119,6 +143,19 @@ index 5bba477..027675c 100644
  }
  
  void ScopeBar::UpdateScale(double scale)
+diff --git a/unity-shared/BackgroundEffectHelper.cpp b/unity-shared/BackgroundEffectHelper.cpp
+index 274f184..507c3ea 100644
+--- a/unity-shared/BackgroundEffectHelper.cpp
++++ b/unity-shared/BackgroundEffectHelper.cpp
+@@ -27,7 +27,7 @@ namespace
+ DECLARE_LOGGER(logger, "unity.background_effect_helper");
+ 
+ const int BLUR_RADIUS = 3;
+-const float sigma_high = 10.0f;
++const float sigma_high = 5.0f;
+ const float sigma_med = 3.0f;
+ const float sigma_low = 1.0f;
+ }
 diff --git a/unity-shared/DashStyle.cpp b/unity-shared/DashStyle.cpp
 index b0c3eac..63e8999 100755
 --- a/unity-shared/DashStyle.cpp
@@ -253,5 +290,5 @@ index fa28332..c9af1db 100644
    void OnClearClicked(int x, int y, unsigned long button_flags, unsigned long key_flags);
    void OnEntryActivated();
 -- 
-2.55.0
+2.56.1
 

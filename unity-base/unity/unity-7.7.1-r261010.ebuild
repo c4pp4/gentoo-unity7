@@ -21,7 +21,7 @@ S="${WORKDIR}/${PN}"
 LICENSE="GPL-3 LGPL-3"
 SLOT="0"
 KEYWORDS="amd64"
-IUSE="bfb2013 bfb2023 classic-dash classic-panel debug gles2 +hud pch systemd systray +uwidgets"
+IUSE="bfb2013 bfb2023 classic-dash classic-launcher classic-panel debug gles2 +hud pch systemd systray +uwidgets"
 REQUIRED_USE="${PYTHON_REQUIRED_USE}"
 RESTRICT="test"
 
@@ -143,12 +143,18 @@ src_prepare() {
 	fi
 
 	if use classic-panel; then
-		# Classic non-transparent panel with shadow #
+		# Classic non-transparent panel with shadow, height and spacing #
 		eapply "${FILESDIR}"/classic-panel.patch
 	else
 		# Transparent panel fixes #
 		eapply "${FILESDIR}"/transparent-panel-fixes.patch
 	fi
+
+	# Classic Launcher and shutdown dialog #
+	use classic-launcher && eapply "${FILESDIR}"/classic-launcher.patch
+
+	# Classic Dash home button on a tile in the Launcher color #
+	use bfb2013 && eapply "${FILESDIR}"/bfb2013.patch
 
 	use hud || eapply "${FILESDIR}"/disable-hud.diff
 
@@ -328,6 +334,12 @@ src_install() {
 	doins "${FILESDIR}/resources/dash_top_right_corner.png"
 	doins "${FILESDIR}/resources/dash_top_right_corner_mask.png"
 	doins "${FILESDIR}/resources/dash_top_tile.png"
+
+	# Dash sheen over the panel and the Launcher, gradient behind the Dash filters #
+	if use classic-dash; then
+		doins "${FILESDIR}/resources/dash_sheen.png"
+		doins "${FILESDIR}/resources/refine_gradient_dash.png"
+	fi
 
 	# Panel shadow #
 	use classic-panel && doins "${FILESDIR}/resources/panel_shadow.png"

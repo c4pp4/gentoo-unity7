@@ -9,8 +9,10 @@
 		<flag name="bfb2023">Ubuntu Unity Dash home button since 2023</flag>
 		<flag name="classic-dash">Classic horizontal Dash
 			with bottom scope bar</flag>
+		<flag name="classic-launcher">Classic Launcher icon backlight,
+			tooltips and quicklists, and classic shutdown dialog</flag>
 		<flag name="classic-panel">Classic non-transparent
-			panel with shadow</flag>
+			panel with shadow, height and spacing</flag>
 		<flag name="gles2">Use OpenGL ES 2.0</flag>
 		<flag name="hud">Enable the backend for Unity's HUD</flag>
 		<flag name="pch">Build using pre-compiled headers

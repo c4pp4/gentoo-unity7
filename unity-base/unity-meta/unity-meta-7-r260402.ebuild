@@ -63,7 +63,7 @@ RDEPEND="
 		)
 	)
 	classic-unity? (
-		unity-base/unity[classic-dash,classic-panel]
+		unity-base/unity[bfb2013,classic-dash,classic-launcher,classic-panel]
 		unity-base/unity-settings[classic-fonts,classic-theme]
 	)
 	core? (

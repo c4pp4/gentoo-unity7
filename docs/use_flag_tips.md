@@ -20,7 +20,7 @@
   unity-indicators/unity-indicators-meta java8 java11 java17 java21 java25
   ```
 
-- You can try **classic Unity look** (Ambiance theme, DMZ-White cursor theme, ubuntu-font-family, non-transparent panel with shadow, and horizontal Dash):
+- You can try **classic Unity look** (Ambiance theme, DMZ-White cursor theme, ubuntu-font-family, non-transparent panel with shadow, horizontal Dash, and classic Launcher, shutdown dialog and Dash home button):
 
   ```
   unity-base/unity-meta classic-unity
@@ -29,7 +29,7 @@
   or you can choose individual changes yourself:
 
   ```
-  unity-base/unity classic-dash classic-panel
+  unity-base/unity bfb2013 classic-dash classic-launcher classic-panel
   unity-base/unity-settings classic-fonts classic-theme
   ```
 
