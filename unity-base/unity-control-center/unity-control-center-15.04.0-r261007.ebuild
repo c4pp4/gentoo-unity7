@@ -185,6 +185,14 @@ src_prepare() {
 		panels/sharing/unity-sharing-panel.desktop.in.in || die
 	grep -qx "_Name=Sharing" panels/sharing/unity-sharing-panel.desktop.in.in || die
 
+	# Colored Wacom panel icon of gnome-extra/cinnamon-settings-daemon, which #
+	#  unity-session pulls in. Yaru has only input-tablet-symbolic, which hides #
+	#  the colored input-tablet of its parent themes #
+	sed -i \
+		-e "s/^Icon=input-tablet$/Icon=csd-wacom/" \
+		panels/wacom/unity-wacom-panel.desktop.in.in || die
+	grep -qx "Icon=csd-wacom" panels/wacom/unity-wacom-panel.desktop.in.in || die
+
 	# Fix metadata path #
 	sed -i \
 		-e "/appdatadir/{s/\/appdata/\/metainfo/}" \

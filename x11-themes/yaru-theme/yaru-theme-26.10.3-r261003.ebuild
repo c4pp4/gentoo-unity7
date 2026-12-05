@@ -36,16 +36,6 @@ PATCHES=(
 
 src_prepare() {
 	if use unity; then
-		## Don't set window's title bar name alignment ##
-		## to center, it prevents title bar name from being ##
-		## partially cropped by window's title bar menu ##
-		sed -i \
-			-e "/UnityDecoration-title-indent/{s/0px/10px/}" \
-			-e "/UnityDecoration-title-alignment/d" \
-			gtk/src/default/gtk-3.0/apps/_unity7.scss || die
-		grep -q "UnityDecoration-title-indent: *10px" gtk/src/default/gtk-3.0/apps/_unity7.scss || die
-		! grep -Fq "UnityDecoration-title-alignment" gtk/src/default/gtk-3.0/apps/_unity7.scss || die
-
 		## Tweak mate-terminal ##
 		cat "${FILESDIR}"/mate-terminal.css >> \
 			gtk/src/default/gtk-3.0/apps/_mate-terminal.scss || die

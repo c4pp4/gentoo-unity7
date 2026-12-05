@@ -115,6 +115,7 @@ PATCHES=(
 	"${FILESDIR}"/lockscreen-spawn-panel-service-without-systemd.patch
 	"${FILESDIR}"/prevent-compiz-segfault-by-guarding-pthread_join.patch
 	"${FILESDIR}"/prevent-duplicate-reboot-shutdown-dialog.patch
+	"${FILESDIR}"/redraw-centered-title-when-menus-show-or-hide.patch
 	"${FILESDIR}"/redraw-title-bar-when-menus-change.patch
 	"${FILESDIR}"/remove-all-code-related-to-online-search.patch
 	"${FILESDIR}"/revert-unwanted-ubuntu-unity-changes.patch
