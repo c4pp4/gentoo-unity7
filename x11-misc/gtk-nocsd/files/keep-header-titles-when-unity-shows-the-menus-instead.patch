@@ -1,0 +1,207 @@
+From 1fed25362e23e73dc85d0ca2cdf37c153cace4fa Mon Sep 17 00:00:00 2001
+From: c4pp4
+Date: Mon, 7 Dec 2026 00:33:01 +0100
+Subject: [PATCH 1/1] Keep header titles when Unity shows the menus instead
+
+Unity can always show the menus of a window instead of its title: in
+the panel for a maximized window, and in the titlebar of a window with
+menus when the menus are integrated. A header title that repeats the
+window title is then the only title of the window, so keep it.
+
+On Unity, read the always-show-menus and integrated-menus keys of
+com.canonical.Unity, and check a label in a header again when they
+change and when its window is maximized or unmaximized.
+
+Signed-off-by: c4pp4
+---
+ Source/GTK-NoCSD.c | 111 +++++++++++++++++++++++++++++++++++++++++++--
+ 1 file changed, 108 insertions(+), 3 deletions(-)
+
+diff --git a/Source/GTK-NoCSD.c b/Source/GTK-NoCSD.c
+index 7abcf9d..b1e73b9 100644
+--- a/Source/GTK-NoCSD.c
++++ b/Source/GTK-NoCSD.c
+@@ -299,6 +299,8 @@ void GTKNoCSDUnsetLDPreload(void) {
+ 
+ bool GTKNoCSDOnLomiri = false, GTKNoCSDCSD = false, GTKNoCSDCSDPadding = false,
+ 	GTKNoCSDNoCSS = false, GTKNoCSDNoGTK3 = false, GTKNoCSDNoGTK4 = false;
++bool GTKNoCSDOnUnity = false, GTKNoCSDUnityChecked = false;
++GSettings *GTKNoCSDUnitySettings = NULL;
+ void *(*o_dlsym)(void *, const char *) = NULL;
+ char *GTKNoCSDLD = NULL, *GTKNoCSDLibC = NULL, *GTKNoCSDTheme = NULL;
+ 
+@@ -498,6 +500,9 @@ static void GTKNoCSDInit(void) {
+ 	// In Lomiri transient-for changes have to be delayed
+ 	GTKNoCSDOnLomiri = Desktop != NULL && strstr(Desktop, "Lomiri") != NULL;
+ 
++	// Unity can show the menus of a window instead of its title
++	GTKNoCSDOnUnity = Desktop != NULL && strstr(Desktop, "Unity") != NULL;
++
+ 	// Get environment variables to retain internal CSD, remove padding from
+ 	// that CSD, disable loading any CSS, and disable in GTK3 or GTK4
+ 	GET_VARIABLE(GTKNoCSDCSD, GTK_NOCSD_CSD);
+@@ -615,6 +620,8 @@ GtkStyleContext * (*o_gtk_widget_get_style_context) (GtkWidget *) = NULL;
+ void (*o_gtk_style_context_add_provider) (GtkStyleContext *, GtkStyleProvider *,
+ 	guint) = NULL;
+ GtkApplication * (*o_gtk_window_get_application) (GtkWindow *) = NULL;
++gboolean (*o_gtk_window_is_maximized) (GtkWindow *) = NULL;
++GMenuModel * (*o_gtk_application_get_menubar) (GtkApplication *) = NULL;
+ GdkDisplay *(*o_gdk_display_get_default) (void) = NULL;
+ void (*o_gtk_css_provider_load_from_string) (GtkCssProvider *,
+ 	const char *) = NULL;
+@@ -756,6 +763,16 @@ void (*o_g_bytes_unref) (GBytes *) = NULL;
+ gconstpointer (*o_g_bytes_get_data) (GBytes *, gsize *) = NULL;
+ GBytes * (*o_g_resources_lookup_data) (const char *, GResourceLookupFlags,
+ 	GError **) = NULL;
++GSettingsSchemaSource * (*o_g_settings_schema_source_get_default) (void) =
++	NULL;
++GSettingsSchema * (*o_g_settings_schema_source_lookup) (
++	GSettingsSchemaSource *, const gchar *, gboolean) = NULL;
++gboolean (*o_g_settings_schema_has_key) (GSettingsSchema *, const gchar *) =
++	NULL;
++void (*o_g_settings_schema_unref) (GSettingsSchema *) = NULL;
++GSettings * (*o_g_settings_new_full) (GSettingsSchema *, GSettingsBackend *,
++	const gchar *) = NULL;
++gboolean (*o_g_settings_get_boolean) (GSettings *, const gchar *) = NULL;
+ guint (*o_g_idle_add) (GSourceFunc, gpointer) = NULL;
+ void (*o_g_object_set_valist) (GObject *, const gchar *, va_list) = NULL;
+ GBinding * (*o_g_object_bind_property) (GObject *, const gchar *, GObject *,
+@@ -1039,6 +1056,12 @@ void GTKNoCSDGetReferences(bool GetTypes) {
+ 	if (o_g_resources_lookup_data == NULL) {
+ 		Library = GTKNoCSDGetLibrary("libgio-2.0.so.0", true);
+ 		LOAD_SYMBOL(Library, g_resources_lookup_data);
++		LOAD_SYMBOL(Library, g_settings_schema_source_get_default);
++		LOAD_SYMBOL(Library, g_settings_schema_source_lookup);
++		LOAD_SYMBOL(Library, g_settings_schema_has_key);
++		LOAD_SYMBOL(Library, g_settings_schema_unref);
++		LOAD_SYMBOL(Library, g_settings_new_full);
++		LOAD_SYMBOL(Library, g_settings_get_boolean);
+ 		dlclose(Library);
+ 	}
+ 
+@@ -1167,6 +1190,8 @@ void GTKNoCSDGetReferences(bool GetTypes) {
+ 			LOAD_SYMBOL(Library, gtk_widget_get_style_context);
+ 			LOAD_SYMBOL(Library, gtk_style_context_add_provider);
+ 			LOAD_SYMBOL(Library, gtk_window_get_application);
++			LOAD_SYMBOL(Library, gtk_window_is_maximized);
++			LOAD_SYMBOL(Library, gtk_application_get_menubar);
+ 			LOAD_SYMBOL(Library, gtk_widget_unparent);
+ 			LOAD_SYMBOL(Library, gtk_widget_set_vexpand);
+ 			LOAD_SYMBOL(Library, gtk_widget_set_hexpand);
+@@ -1360,6 +1385,49 @@ bool GTKNoCSDLabelParentCheck = true;
+ 
+ void GTKNoCSDWindowTitleChanged(GtkWindow *Window, GParamSpec *Spec,
+ 	gpointer Label);
++void GTKNoCSDMaximizedChanged(GtkWindow *Window, GParamSpec *Spec,
++	gpointer Label);
++void GTKNoCSDUnityMenusChanged(GSettings *Settings, gchar *Key,
++	gpointer Label);
++
++bool GTKNoCSDGetUnitySettings(void) {
++	// Get the Unity settings once, if they have the menu keys
++
++	if (GTKNoCSDOnUnity && !GTKNoCSDUnityChecked) {
++		GTKNoCSDUnityChecked = true;
++		GSettingsSchemaSource *Source =
++			o_g_settings_schema_source_get_default();
++		GSettingsSchema *Schema = Source == NULL ? NULL :
++			o_g_settings_schema_source_lookup(Source, "com.canonical.Unity",
++				true);
++		if (Schema != NULL) {
++			if (o_g_settings_schema_has_key(Schema, "always-show-menus") &&
++				o_g_settings_schema_has_key(Schema, "integrated-menus")) {
++				GTKNoCSDUnitySettings = o_g_settings_new_full(Schema, NULL,
++						NULL);
++			}
++			o_g_settings_schema_unref(Schema);
++		}
++	}
++	return GTKNoCSDUnitySettings != NULL;
++}
++
++bool GTKNoCSDUnityShowsMenus(GtkWindow *Window) {
++	// Check whether Unity always shows the menus instead of the window title:
++	// in the panel for a maximized window, and in the titlebar for a window
++	// with menus, if the menus are integrated
++
++	if (!o_g_settings_get_boolean(GTKNoCSDUnitySettings, "always-show-menus")) {
++		return false;
++	}
++	if (o_gtk_window_is_maximized(Window)) {
++		return true;
++	}
++	GtkApplication *Application = o_gtk_window_get_application(Window);
++	return o_g_settings_get_boolean(GTKNoCSDUnitySettings,
++		"integrated-menus") && Application != NULL &&
++		o_gtk_application_get_menubar(Application) != NULL;
++}
+ 
+ gboolean GTKNoCSDLabelChange(gpointer Data) {
+ 	// Check title content, and hide it, if it is the same as the window or
+@@ -1390,6 +1458,23 @@ gboolean GTKNoCSDLabelChange(gpointer Data) {
+ 	const char *Text = o_gtk_label_get_text((GtkLabel *) Label);
+ 	GtkWindow *Window = (GtkWindow *) GTKNoCSDGetWindow(Label);
+ 
++	// In Unity, check the label again when the window is maximized or
++	// unmaximized and when the menu settings change. Connect before reading
++	// the settings, GSettings reports only changes of keys read since then
++	bool UnityShowsMenus = false;
++	if (Parent != NULL && Window != NULL && GTKNoCSDGetUnitySettings()) {
++		if (!o_g_signal_handler_find((GObject *) Window, G_SIGNAL_MATCH_FUNC |
++			G_SIGNAL_MATCH_DATA, 0, 0, NULL,
++			(GCallback *) GTKNoCSDMaximizedChanged, Label)) {
++			o_g_signal_connect_object(Window, GTKNoCSDGTKVersion == 3 ?
++				"notify::is-maximized" : "notify::maximized",
++				(GCallback) GTKNoCSDMaximizedChanged, Label, 0);
++			o_g_signal_connect_object(GTKNoCSDUnitySettings, "changed",
++				(GCallback) GTKNoCSDUnityMenusChanged, Label, 0);
++		}
++		UnityShowsMenus = GTKNoCSDUnityShowsMenus(Window);
++	}
++
+ 	// If window has own title, compare with that, if not, it takes application
+ 	// name, compare with that
+ 	const char *Title = Window != NULL ? o_gtk_window_get_title(Window) : NULL;
+@@ -1405,9 +1490,11 @@ gboolean GTKNoCSDLabelChange(gpointer Data) {
+ 			Title = Text;
+ 		}
+ 
+-		// Only show if different and not empty, or if a default decoration
+-		bool Visible = (strstr(Title, Text) == NULL && Text[0] != '\0') ||
+-			(Parent != NULL && GTKNoCSDHasClass(Parent, "default-decoration"));
++		// Only show if different or if Unity shows the menus instead of the
++		// window title, and not empty, or if a default decoration
++		bool Visible = ((strstr(Title, Text) == NULL || UnityShowsMenus) &&
++			Text[0] != '\0') || (Parent != NULL &&
++			GTKNoCSDHasClass(Parent, "default-decoration"));
+ 		o_gtk_widget_set_visible(Label, Visible);
+ 
+ 		// Hide or show header depending if there are visible widgets in it
+@@ -1461,6 +1548,24 @@ void GTKNoCSDWindowTitleChanged(G_GNUC_UNUSED GtkWindow *Window,
+ 	GTKNoCSDLabelChange(Label);
+ }
+ 
++void GTKNoCSDMaximizedChanged(G_GNUC_UNUSED GtkWindow *Window,
++	G_GNUC_UNUSED GParamSpec *Spec, gpointer Label) {
++	// Check a label in a header again when Unity can show the menus of the
++	// window in the panel instead of its title, or stop doing so
++
++	GTKNoCSDLabelChange(Label);
++}
++
++void GTKNoCSDUnityMenusChanged(G_GNUC_UNUSED GSettings *Settings,
++	gchar *Key, gpointer Label) {
++	// Check a label in a header again when the Unity menu settings change
++
++	if (strcmp(Key, "always-show-menus") == 0 ||
++		strcmp(Key, "integrated-menus") == 0) {
++		GTKNoCSDLabelChange(Label);
++	}
++}
++
+ void GTKNoCSDTitleChanged(GtkLabel *Label, G_GNUC_UNUSED GParamSpec
+ 	*Spec, G_GNUC_UNUSED gpointer Data) {
+ 	// If widget is already in tree, start checking/changing label, otherwise
+-- 
+2.56.1
+

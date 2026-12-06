@@ -1,0 +1,79 @@
+From bef01af00c6aa1f4943475cf69514670d93693ec Mon Sep 17 00:00:00 2001
+From: c4pp4
+Date: Sun, 6 Dec 2026 23:57:06 +0100
+Subject: [PATCH 1/1] Check header titles again when the window title changes
+
+A label in a header is hidden when the window title already contains
+its text, but the check runs only when the label changes. Applications
+that set the header title before the window title kept the old window
+title at the time of the check, so the label stayed visible and the
+title showed twice. Eye of GNOME calls hdy_header_bar_set_title() and
+then gtk_window_set_title() with the same text.
+
+Check a label in a header again when the title of its window changes.
+
+Signed-off-by: c4pp4
+---
+ Source/GTK-NoCSD.c | 22 ++++++++++++++++++++++
+ 1 file changed, 22 insertions(+)
+
+diff --git a/Source/GTK-NoCSD.c b/Source/GTK-NoCSD.c
+index 4cf7ba0..7abcf9d 100644
+--- a/Source/GTK-NoCSD.c
++++ b/Source/GTK-NoCSD.c
+@@ -731,6 +731,8 @@ gulong (*o_g_signal_handler_find) (GObject *, GSignalMatchType, guint, GQuark,
+ 	GClosure *, gpointer, gpointer) = NULL;
+ gulong (*o_g_signal_connect_data) (void *, const gchar *, GCallback, gpointer,
+ 	GClosureNotify, GConnectFlags) = NULL;
++gulong (*o_g_signal_connect_object) (gpointer, const gchar *, GCallback,
++	gpointer, GConnectFlags) = NULL;
+ gpointer (*o_g_object_get_data) (GObject *, const gchar *) = NULL;
+ void (*o_g_object_set_data) (GObject *, const gchar *, gpointer) = NULL;
+ gboolean (*o_g_once_init_enter) (void *) = NULL;
+@@ -994,6 +996,7 @@ void GTKNoCSDGetReferences(bool GetTypes) {
+ 		LOAD_SYMBOL(Library, g_timeout_add);
+ 		LOAD_SYMBOL(Library, g_signal_handler_find);
+ 		LOAD_SYMBOL(Library, g_signal_connect_data);
++		LOAD_SYMBOL(Library, g_signal_connect_object);
+ 		LOAD_SYMBOL(Library, g_object_get_data);
+ 		LOAD_SYMBOL(Library, g_object_set_data);
+ 		LOAD_SYMBOL(Library, g_once_init_enter);
+@@ -1355,6 +1358,9 @@ bool GTKNoCSDGTK3HasVisible(GtkWidget *Container) {
+ // Overwrite for not checking parent (LibAdwaita dialog first label)
+ bool GTKNoCSDLabelParentCheck = true;
+ 
++void GTKNoCSDWindowTitleChanged(GtkWindow *Window, GParamSpec *Spec,
++	gpointer Label);
++
+ gboolean GTKNoCSDLabelChange(gpointer Data) {
+ 	// Check title content, and hide it, if it is the same as the window or
+ 	// application title
+@@ -1436,9 +1442,25 @@ gboolean GTKNoCSDLabelChange(gpointer Data) {
+ 			}
+ 		}
+ 	}
++
++	// Check the label again when the window title changes, since applications
++	// can set the header title before the window title
++	if (Parent != NULL && Window != NULL && !o_g_signal_handler_find(
++		(GObject *) Window, G_SIGNAL_MATCH_FUNC | G_SIGNAL_MATCH_DATA, 0, 0,
++		NULL, (GCallback *) GTKNoCSDWindowTitleChanged, Label)) {
++		o_g_signal_connect_object(Window, "notify::title",
++			(GCallback) GTKNoCSDWindowTitleChanged, Label, 0);
++	}
+ 	return FALSE;
+ }
+ 
++void GTKNoCSDWindowTitleChanged(G_GNUC_UNUSED GtkWindow *Window,
++	G_GNUC_UNUSED GParamSpec *Spec, gpointer Label) {
++	// Check a label in a header again with the new window title
++
++	GTKNoCSDLabelChange(Label);
++}
++
+ void GTKNoCSDTitleChanged(GtkLabel *Label, G_GNUC_UNUSED GParamSpec
+ 	*Spec, G_GNUC_UNUSED gpointer Data) {
+ 	// If widget is already in tree, start checking/changing label, otherwise
+-- 
+2.56.1
+

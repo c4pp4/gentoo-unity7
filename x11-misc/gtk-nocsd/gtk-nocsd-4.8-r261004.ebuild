@@ -25,7 +25,11 @@ DEPEND="
 "
 BDEPEND="virtual/pkgconfig"
 
-PATCHES=( "${FILESDIR}"/keep-the-corner-radius-of-menu-windows.patch )
+PATCHES=(
+	"${FILESDIR}"/keep-the-corner-radius-of-menu-windows.patch
+	"${FILESDIR}"/check-header-titles-again-when-the-window-title-changes.patch
+	"${FILESDIR}"/keep-header-titles-when-unity-shows-the-menus-instead.patch
+)
 
 src_compile() {
 	emake \
