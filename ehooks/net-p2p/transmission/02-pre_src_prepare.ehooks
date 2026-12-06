@@ -1,0 +1,8 @@
+ehooks() {
+	# Progress bar of downloading torrents in the accent color of the theme #
+	#  (orange in Yaru) instead of blue, like the other progress bars #
+	sed -i \
+		-e "s/^\(@define-color tr_transfer_down_color\) .*;$/\1 @theme_selected_bg_color;/" \
+		gtk/transmission-ui.css || die
+	grep -Fqx "@define-color tr_transfer_down_color @theme_selected_bg_color;" gtk/transmission-ui.css || die
+}
