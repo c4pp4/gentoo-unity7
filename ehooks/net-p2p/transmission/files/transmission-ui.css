@@ -1,0 +1,6 @@
+
+/* Yaru fills a selected row with the accent color, which the download progress
+ *  bar has too: the border color of selected text keeps the bar visible */
+row:selected .tr-list-item.tr-transfer-down progressbar progress {
+    border-color: @theme_selected_fg_color;
+}
