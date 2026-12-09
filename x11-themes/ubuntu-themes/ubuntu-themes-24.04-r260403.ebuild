@@ -21,7 +21,6 @@ RESTRICT="binchecks strip test"
 
 RDEPEND="
 	x11-themes/adwaita-icon-theme
-	x11-themes/gtk-engines-murrine
 	x11-themes/hicolor-icon-theme
 	x11-themes/humanity-icon-theme
 	x11-themes/ubuntu-wallpapers
@@ -43,6 +42,9 @@ src_prepare() {
 	## Add widget fixes ##
 	cat "${FILESDIR}"/gtk-widgets.css >> \
 		Ambiance/gtk-3.20/gtk-widgets.css || die
+
+	## Remove gtk2 theme ##
+	rm -r {Amb,Rad}iance/gtk-2.0 || die
 
 	ubuntu-versionator_src_prepare
 }

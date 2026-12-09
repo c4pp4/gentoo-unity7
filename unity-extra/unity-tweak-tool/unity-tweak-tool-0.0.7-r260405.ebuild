@@ -88,6 +88,18 @@ src_prepare() {
 	grep -Fq "'${EPREFIX}/usr/'" setup.py || die
 	! grep -Fq "compile_schemas(self" setup.py || die
 
+	# List the themes that the Appearance panel of unity-control-center #
+	#  offers. Upstream lists the themes that have the gtk-2.0, gtk-3.0 and #
+	#  metacity-1 directories, and none of them has all three #
+	sed -i \
+		-e "s/required=\[.*]/required=['Adwaita','Ambiance','Radiance','HighContrast','Yaru','Yaru-dark']/" \
+		-e "/for req in required/s/if all(.*):/if os.path.split(theme[1])[1] in required:/" \
+		UnityTweakTool/section/spaghetti/theme.py || die
+	grep -Fq "required=['Adwaita','Ambiance','Radiance','HighContrast','Yaru','Yaru-dark']" \
+		UnityTweakTool/section/spaghetti/theme.py || die
+	grep -Fq "if os.path.split(theme[1])[1] in required:" \
+		UnityTweakTool/section/spaghetti/theme.py || die
+
 	# Remove Apport support #
 	rm debian/source_unity-tweak-tool.py || die
 
