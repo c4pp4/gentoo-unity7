@@ -222,20 +222,17 @@ src_prepare() {
 
 	# Add more themes and accent colors #
 	sed -i \
-		-e 's/\(themes_id\[] = {\)/\1 "Adwaita", "Ambiance", "Radiance", "HighContrast",/' \
-		-e 's/\(themes_name\[] = {\)/\1 "Adwaita", "Ambiance", "Radiance", "High Contrast",/' \
-		-e 's/\(colors_id\[] = {\)/\1 "Adwaita", "ubuntu-mono-dark", "ubuntu-mono-light", "HighContrast",/' \
-		-e 's/\(colors_name\[] = {\)/\1 "Adwaita", "Ambiance", "Radiance", "High Contrast",/' \
-		-e '/colors_id/{s/"Yaru-viridian-dark"/"Yaru-viridian-dark", "Yaru-wartybrown", "Yaru-wartybrown-dark", "Yaru-yellow", "Yaru-yellow-dark"/}' \
-		-e '/colors_name/{s/"Viridian (Yaru-dark)"/"Viridian (Yaru-dark)", "Warty Brown (Yaru)", "Warty Brown (Yaru-dark)", "Yellow (Yaru)", "Yellow (Yaru-dark)"/}' \
+		-e 's/themes_\(id\|name\)\[] = {/& "Ambiance", "Radiance",/' \
+		-e 's/colors_id\[] = {/& "Adwaita", "ubuntu-mono-dark", "ubuntu-mono-light",/' \
+		-e 's/colors_name\[] = {/& "Adwaita", "Ambiance", "Radiance",/' \
+		-e '/colors_id/s/"Yaru-viridian-dark"/&, "Yaru-wartybrown", "Yaru-wartybrown-dark", "Yaru-yellow", "Yaru-yellow-dark"/' \
+		-e '/colors_name/s/"Viridian (Yaru-dark)"/&, "Warty Brown (Yaru)", "Warty Brown (Yaru-dark)", "Yellow (Yaru)", "Yellow (Yaru-dark)"/' \
 		panels/appearance/cc-appearance-panel.c || die
-	grep -Eq 'themes_id\[\] = \{ "Adwaita", "Ambiance", "Radiance", "HighContrast", "Yaru"' \
+	[[ $(grep -Ec 'themes_(id|name)\[\] = \{ "Ambiance", "Radiance", "Yaru", "Yaru-dark" \}' \
+		panels/appearance/cc-appearance-panel.c) -eq 2 ]] || die
+	grep -Eq 'colors_id\[\] = \{ "Adwaita", "ubuntu-mono-dark", "ubuntu-mono-light", "Yaru", .*"Yaru-yellow-dark" \}' \
 		panels/appearance/cc-appearance-panel.c || die
-	grep -Eq 'themes_name\[\] = \{ "Adwaita", "Ambiance", "Radiance", "High Contrast", "Yaru"' \
-		panels/appearance/cc-appearance-panel.c || die
-	grep -Eq 'colors_id\[\] = \{ "Adwaita", "ubuntu-mono-dark", .*"Yaru-yellow-dark" \}' \
-		panels/appearance/cc-appearance-panel.c || die
-	grep -Eq 'colors_name\[\] = \{ "Adwaita", "Ambiance", .*"Yellow \(Yaru-dark\)" \}' \
+	grep -Eq 'colors_name\[\] = \{ "Adwaita", "Ambiance", "Radiance", "Default \(Yaru\)", .*"Yellow \(Yaru-dark\)" \}' \
 		panels/appearance/cc-appearance-panel.c || die
 
 	# Disable all language files. They can be incomplete, because Ubuntu's #

@@ -6,7 +6,7 @@ app-dicts/myspell-en                l10n_en-US                                  
 app-i18n/ibus                       appindicator vala                           # Required by unity-indicators/indicator-keyboard
 app-misc/tinysparql                 vala                                        # Required by unity-base/unity-control-center (net-misc/rygel)
 dev-libs/boost                      python                                      # Required by dev-libs/libcolumbus
-dev-libs/libdbusmenu                gtk3                                        # Required by dev-libs/libappindicator:3, dev-libs/libindicate, unity-indicators/indicator-appmenu
+dev-libs/libdbusmenu                gtk3                        -gtk            # Required by dev-libs/libappindicator:3, dev-libs/libindicate, unity-indicators/indicator-appmenu; don't build the GTK 2 library
 dev-libs/xapian-bindings            python                                      # REQUIRED_USE flag
 gnome-base/gvfs                     fuse                                        # Required by app-backup/deja-dup
 gnome-extra/nm-applet               appindicator                                # Required by unity-base/unity-meta, unity-base/unity-greeter

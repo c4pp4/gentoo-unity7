@@ -21,6 +21,7 @@ RESTRICT="binchecks strip test"
 
 RDEPEND="
 	x11-themes/adwaita-icon-theme
+	x11-themes/adwaita-icon-theme-legacy
 	x11-themes/hicolor-icon-theme
 
 	extra? ( x11-themes/tangerine-icon-theme )

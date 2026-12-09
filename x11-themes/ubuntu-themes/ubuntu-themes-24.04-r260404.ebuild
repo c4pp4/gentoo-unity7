@@ -21,6 +21,7 @@ RESTRICT="binchecks strip test"
 
 RDEPEND="
 	x11-themes/adwaita-icon-theme
+	x11-themes/adwaita-icon-theme-legacy
 	x11-themes/hicolor-icon-theme
 	x11-themes/humanity-icon-theme
 	x11-themes/ubuntu-wallpapers
@@ -84,6 +85,17 @@ src_install() {
 
 	## Remove broken symlinks ##
 	find -L "${ED}" -type l -delete || die
+
+	## Show the input-tablet icon of AdwaitaLegacy for csd-wacom, the icon of ##
+	##   the Wacom panel of unity-control-center, in the icon themes of ##
+	##   Ambiance and Radiance; Yaru and the other themes take csd-wacom from ##
+	##   hicolor. The links point to another package, so they come after the ##
+	##   removal of broken symlinks ##
+	local theme
+	for theme in ubuntu-mono-dark ubuntu-mono-light; do
+		dosym -r /usr/share/icons/AdwaitaLegacy/48x48/legacy/input-tablet.png \
+			/usr/share/icons/${theme}/apps/48/csd-wacom.png
+	done
 
 	einstalldocs
 }
