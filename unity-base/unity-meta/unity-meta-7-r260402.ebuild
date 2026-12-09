@@ -58,7 +58,6 @@ RDEPEND="
 		|| (
 			net-im/telegram-desktop
 			net-im/telegram-desktop-bin
-			( net-im/pidgin x11-plugins/pidgin-libnotify )
 		)
 	)
 	classic-unity? (

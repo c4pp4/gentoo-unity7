@@ -65,7 +65,6 @@ media-sound/rhythmbox                   # Patched for indicator-sound support, a
                                         #  07_quicklists.patch
                                         #  08_stop_quit.patch
 media-video/totem                       # Add traditional menu bar (https://bugzilla.gnome.org/show_bug.cgi?id=749695)
-net-im/pidgin                           # Add chat section into messaging menu (Available, Away, Busy, Invisible, Offline)
 net-im/telegram-desktop                 # Add ubuntu-mono-dark tray icons
 net-im/telegram-desktop-bin             # Add ubuntu-mono-dark tray icons
 net-p2p/transmission                    # Add global menu support, add appindicator support for GTK 4, remove StartupWMClass that does not match the X11 window class, color the download progress bar with the theme accent (with a white border in a selected row, which Yaru fills with the accent)
@@ -91,23 +90,13 @@ x11-libs/gtk+:3                         # Needed for global appmenu, fix firefox
 x11-libs/vte:2.91                       # Add the style context provider with FALLBACK priority to allow themes to set terminal colors; see x11-terms/mate-terminal
 x11-misc/lightdm                        # Custom fixes for Xsession profile sourcing and multi-monitor display
 x11-misc/zim                            # Add Yaru and Yaru-dark tray icons, link the ubuntu-mono tray icons to the org.zim_wiki.Zim-panel name used since zim 0.77.0
-x11-plugins/pidgin-libnotify            # Fix Unity messaging menu support
-                                        #  Ubuntu patchset:
-                                        #  de_po.diff
-                                        #  force-load.patch
-                                        #  best_name.patch
-                                        #  it_po.diff
-                                        #  add-cs-translation.diff
-                                        #  replace-pidgin-action-requests.diff
-                                        #  ubuntu_notify_support.patch
-                                        #  messaging_menu.patch
 x11-terms/mate-terminal                 # Set as default terminal under Unity, add Unity quicklist, add the terminal-screen style class to apply theme colors (Ambiance, Radiance; together with x11-libs/vte:2.91), use theme transparency (background darkness from Ambiance and Radiance), draw proper background under the scrollbar (https://bugzilla.gnome.org/show_bug.cgi?id=754796, LP #1493964)
 x11-themes/adwaita-icon-theme-legacy    # Inherit Adwaita icons before hicolor
 
 ========================================================================
 * By design, some indicators or their features will not appear until they meet certain criteria
 ========================================================================
-        - indicator-messages    # Won't appear until a messaging type application is run first (e.g. evolution, mailnag (via mailnag-messagingmenu-plugin), pidgin)
+        - indicator-messages    # Won't appear until a messaging type application is run first (e.g. mailnag (via mailnag-messagingmenu-plugin))
         - indicator-keyboard    # Won't appear until at least one input source is specified and 'Show current input source in the menu bar' is checked in System Settings > Text Entry
         - indicator-session     # Won't show the user name until 'Show my login name in the menu bar' is checked in System Settings > User Accounts
                                         the full name (GECOS field) is shown if set, otherwise the login name

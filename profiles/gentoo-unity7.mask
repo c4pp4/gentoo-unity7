@@ -29,7 +29,6 @@
 >x11-libs/gtk+-3.24.52:3
 >x11-libs/vte-0.84.1:2.91
 >x11-misc/lightdm-1.32.0-r5
->x11-plugins/pidgin-libnotify-0.14-r4
 >x11-terms/mate-terminal-1.28.1
 
 ## Packages maintained in the overlay that must not be emerged from the main Gentoo tree ##

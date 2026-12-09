@@ -1,8 +1,0 @@
-ehooks() {
-	# Remove Debian patches that the Ubuntu patchset, applied later, also includes #
-	rm "${WORKDIR}"/debian/patches/{de,it}_po.diff || die
-
-	# Back up the original source file to apply the Ubuntu patchset instead of #
-	#  the Debian and Gentoo patches that conflict with it #
-	cp src/pidgin-libnotify.c src/pidgin-libnotify.c.bak || die
-}
