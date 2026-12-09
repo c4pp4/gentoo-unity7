@@ -15,7 +15,7 @@ SRC_URI="${SRC_URI} $(uuri "${UFILE}-${UREV}.diff.gz")"
 S="${WORKDIR}"
 
 LICENSE="LGPL-2.1 LGPL-3"
-SLOT="0"
+SLOT="2"
 KEYWORDS="amd64"
 IUSE="test"
 RESTRICT="!test? ( test )"
