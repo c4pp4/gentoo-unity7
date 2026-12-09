@@ -26,7 +26,6 @@
 >sys-devel/gcc-17
 >www-client/firefox-154:esr
 >www-client/firefox-162:rapid
->x11-libs/gtk+-2.24.33-r4:2
 >x11-libs/gtk+-3.24.52:3
 >x11-libs/vte-0.84.1:2.91
 >x11-misc/lightdm-1.32.0-r5

@@ -679,13 +679,7 @@ check_overlay_updates() {
 					upstream_ver=$(get_upstream_version "${upstream_name}" "$(sources_file "${suite}" "${component}")")
 					[[ -z ${upstream_ver} ]] && continue
 
-					if [[ ${pkg} == "dev-libs/libindicator" ]] || [[ ${pkg} == "dev-libs/libappindicator" ]]; then
-						ebuild=$(grep -H -- "${keyword}" "${repo_path}/${pkg}"/*r2*.ebuild 2>/dev/null | cut -d ":" -f 1)
-						[[ ${ebuild} == *".ebuild"*".ebuild"* ]] \
-							|| ebuild=$(grep -H -- "${keyword}" "${repo_path}/${pkg}"/*r3*.ebuild 2>/dev/null | cut -d ":" -f 1)
-					else
-						ebuild=$(grep -H -- "${keyword}" "${repo_path}/${pkg}"/*.ebuild 2>/dev/null | cut -d ":" -f 1)
-					fi
+					ebuild=$(grep -H -- "${keyword}" "${repo_path}/${pkg}"/*.ebuild 2>/dev/null | cut -d ":" -f 1)
 					if [[ ${ebuild} == *".ebuild"*".ebuild"* ]]; then
 						printf "\b\b%s\n\n" "... error!"
 						printf "%s\n\n" " ${color_red}*${color_norm} ${pkg}: multiple files with KEYWORDS=${keyword}"

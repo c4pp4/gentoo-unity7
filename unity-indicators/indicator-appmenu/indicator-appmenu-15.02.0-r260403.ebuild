@@ -33,7 +33,7 @@ COMMON_DEPEND="
 "
 RDEPEND="${COMMON_DEPEND}
 	gnome-base/dconf
-	x11-misc/appmenu-gtk-module[gtk2]
+	x11-misc/appmenu-gtk-module
 "
 DEPEND="${COMMON_DEPEND}
 	tools? ( dev-libs/libappindicator:3 )

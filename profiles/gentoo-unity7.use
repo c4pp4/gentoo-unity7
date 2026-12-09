@@ -3,7 +3,7 @@
 app-accessibility/brltty            python                                      # Required by app-accessibility/orca[braille]
 app-accessibility/onboard                                       -gnome-shell    # Don't install gnome-base/gnome-shell extension
 app-dicts/myspell-en                l10n_en-US                                  # REQUIRED_USE flag
-app-i18n/ibus                       appindicator gtk2 vala                      # Required by unity-indicators/indicator-keyboard and GTK 2 apps (net-im/pidgin)
+app-i18n/ibus                       appindicator vala                           # Required by unity-indicators/indicator-keyboard
 app-misc/tinysparql                 vala                                        # Required by unity-base/unity-control-center (net-misc/rygel)
 dev-libs/boost                      python                                      # Required by dev-libs/libcolumbus
 dev-libs/libdbusmenu                gtk3                                        # Required by dev-libs/libappindicator:3, dev-libs/libindicate, unity-indicators/indicator-appmenu
@@ -29,7 +29,6 @@ sys-libs/zlib                       minizip                                     
 virtual/notification-daemon                                     -gnome          # Prefer x11-misc/notify-osd
 www-servers/apache                  apache2_modules_auth_digest                 # Required by unity-base/unity-control-center (gnome-extra/gnome-user-share) (OpenRC profile)
 x11-base/xorg-server                xvfb                                        # Required by x11-misc/xvfb-run
-x11-misc/appmenu-gtk-module         gtk2                                        # Required by unity-indicators/indicator-appmenu
 x11-misc/colord                     vala                                        # Required by unity-base/unity-control-center
 x11-misc/lightdm                    non-root vala               -gtk            # Required by unity-base/unity-greeter, unity-indicators/indicator-keyboard; run the greeter as the lightdm user; don't install x11-misc/lightdm-gtk-greeter
 x11-misc/zim                        ubuntu-mono                                 # Install ubuntu-mono-{dark,light} icons

@@ -23,7 +23,6 @@ RESTRICT="binchecks strip test"
 RDEPEND="
 	gnome-extra/nm-applet[appindicator]
 	media-fonts/dejavu
-	unity-base/overlay-scrollbar
 	unity-base/unity-session
 	unity-base/unity-greeter
 	x11-misc/gtk-nocsd

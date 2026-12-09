@@ -79,7 +79,6 @@ sys-apps/dbus                           # Don't run dbus-launch when DESKTOP_SES
 www-client/firefox:rapid                # Latest version, add Unity menu bar and desktop launcher with quicklist and translations
 www-client/firefox[-NNN]:esr            # ESR version, add Unity menu bar and desktop launcher with quicklist and translations
 www-client/firefox-bin                  # Add desktop launcher with quicklist and translations
-x11-libs/gtk+:2                         # Support for dynamically loading overlay scrollbars, hide local menu bars under Unity in favor of the global menu, load accessibility modules (90atk-adaptor from Ubuntu)
 x11-libs/gtk+:3                         # Needed for global appmenu, fix firefox/thunderbird global submenus to be initially populated, fix square menu corners of applications started before unityshell (nemo-desktop)
                                         #  Ubuntu patchset:
                                         #  bzg_gtkcellrenderer_grabbing_modifier.patch
