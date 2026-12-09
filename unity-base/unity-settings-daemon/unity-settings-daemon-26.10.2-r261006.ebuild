@@ -59,6 +59,7 @@ RDEPEND="${COMMON_DEPEND}
 	gnome-base/dconf
 	media-libs/libglvnd
 	sys-auth/polkit
+	x11-apps/xinput
 	>=x11-libs/cairo-1.14.0
 	>=x11-libs/libXfixes-4.0.1
 	>=x11-libs/libXrandr-1.2.99.3
