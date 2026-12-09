@@ -1,7 +1,22 @@
-diff -Nur a/UnityTweakTool/section/unity.py b/UnityTweakTool/section/unity.py
---- a/UnityTweakTool/section/unity.py	2026-12-02 11:29:16.993583409 +0100
-+++ b/UnityTweakTool/section/unity.py	2026-12-02 12:05:37.202249706 +0100
-@@ -305,19 +305,6 @@
+From 2592d2de574662c731f2c53176144caef8c32da4 Mon Sep 17 00:00:00 2001
+From: c4pp4
+Date: Wed, 9 Dec 2026 21:07:09 +0100
+Subject: [PATCH 1/1] Remove the 'Search online sources' option
+
+The Dash no longer searches online sources. Remove the check box and
+its remote-content-search setting.
+
+Signed-off-by: c4pp4
+---
+ UnityTweakTool/section/unity.py | 14 --------------
+ data/unity.ui                   | 19 -------------------
+ 2 files changed, 33 deletions(-)
+
+diff --git a/UnityTweakTool/section/unity.py b/UnityTweakTool/section/unity.py
+index 4f62c1e..b34264f 100644
+--- a/UnityTweakTool/section/unity.py
++++ b/UnityTweakTool/section/unity.py
+@@ -305,19 +305,6 @@ radio_dash_blur_static=Radio({
      'dependants': []
  })
  
@@ -18,24 +33,26 @@ diff -Nur a/UnityTweakTool/section/unity.py b/UnityTweakTool/section/unity.py
 -
 -
 -
- check_show_available_apps= CheckBox({
-     'id'        : 'check_show_available_apps',
+ check_show_recent_apps= CheckBox({
+     'id'        : 'check_show_recent_apps',
      'builder'   : Unity.builder,
-@@ -358,7 +345,6 @@
+@@ -347,7 +334,6 @@ check_use_locate= CheckBox({
  DashIcons=Tab([sw_dash_blur,
                 radio_dash_blur_smart,
                 radio_dash_blur_static,
 -               check_suggestions,
                 check_show_recent_apps,
-                check_show_available_apps,
                 check_use_locate])
-diff -Nur a/data/unity.ui b/data/unity.ui
---- a/data/unity.ui	2026-12-02 11:29:16.992149641 +0100
-+++ b/data/unity.ui	2026-12-02 12:05:41.092174953 +0100
-@@ -975,25 +975,6 @@
+ 
+diff --git a/data/unity.ui b/data/unity.ui
+index 59aaebb..98e22a4 100644
+--- a/data/unity.ui
++++ b/data/unity.ui
+@@ -974,25 +974,6 @@
+                 <property name="position">1</property>
                </packing>
              </child>
-             <child>
+-            <child>
 -              <object class="GtkCheckButton" id="check_suggestions">
 -                <property name="label" translatable="yes">Search online sources</property>
 -                <property name="visible">True</property>
@@ -54,7 +71,9 @@ diff -Nur a/data/unity.ui b/data/unity.ui
 -                <property name="position">2</property>
 -              </packing>
 -            </child>
--            <child>
+             <child>
                <object class="GtkLabel" id="l_dash_lens_applications">
                  <property name="visible">True</property>
-                 <property name="can_focus">False</property>
+-- 
+2.56.1
+

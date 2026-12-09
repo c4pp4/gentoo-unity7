@@ -1,7 +1,24 @@
-diff -urN unity-tweak-tool/UnityTweakTool/section/spaghetti/theme.py unity-tweak-tool-patched/UnityTweakTool/section/spaghetti/theme.py
---- unity-tweak-tool/UnityTweakTool/section/spaghetti/theme.py	2026-10-22 01:53:01.947495533 +0200
-+++ unity-tweak-tool-patched/UnityTweakTool/section/spaghetti/theme.py	2026-10-22 01:53:18.434945285 +0200
-@@ -154,7 +154,7 @@
+From 54a5b994a681178a7e5bdb6ef6c66db25ec23cf5 Mon Sep 17 00:00:00 2001
+From: c4pp4
+Date: Wed, 9 Dec 2026 21:34:21 +0100
+Subject: [PATCH 1/1] Set the cursor-scale-factor of Unity for large cursors
+
+Unity computes the cursor-size of com.ubuntu.user-interface.desktop,
+which unity-settings-daemon uses, from the cursor-scale-factor of
+com.canonical.Unity.Interface and overwrites it at every start. Set and
+reset cursor-scale-factor together with cursor-size, and show large
+cursors as enabled when the factor is 2.
+
+Signed-off-by: c4pp4
+---
+ UnityTweakTool/section/spaghetti/theme.py | 5 ++++-
+ 1 file changed, 4 insertions(+), 1 deletion(-)
+
+diff --git a/UnityTweakTool/section/spaghetti/theme.py b/UnityTweakTool/section/spaghetti/theme.py
+index 9c9207b..9ba93bc 100644
+--- a/UnityTweakTool/section/spaghetti/theme.py
++++ b/UnityTweakTool/section/spaghetti/theme.py
+@@ -167,7 +167,7 @@ class Themesettings ():
              cursorthemesel.unselect_all()
  
          # Cursor size
@@ -10,7 +27,7 @@ diff -urN unity-tweak-tool/UnityTweakTool/section/spaghetti/theme.py unity-tweak
  
          # ===== Fonts ===== #
  
-@@ -258,13 +258,16 @@
+@@ -271,13 +271,16 @@ class Themesettings ():
      # Cursor Size
      def on_check_cursor_size_toggled(self, widget, udata = None):
          if self.ui['check_cursor_size'].get_active() == True :
@@ -27,3 +44,6 @@ diff -urN unity-tweak-tool/UnityTweakTool/section/spaghetti/theme.py unity-tweak
          self.refresh()
  
  #----- End: Cursor settings------
+-- 
+2.56.1
+

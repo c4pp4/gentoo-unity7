@@ -1,7 +1,20 @@
-diff -urN unity-tweak-tool/UnityTweakTool/section/spaghetti/theme.py unity-tweak-tool-patched/UnityTweakTool/section/spaghetti/theme.py
---- unity-tweak-tool/UnityTweakTool/section/spaghetti/theme.py	2013-10-06 11:13:22.000000000 +1030
-+++ unity-tweak-tool-patched/UnityTweakTool/section/spaghetti/theme.py	2013-12-06 07:43:03.193199645 +1030
-@@ -72,6 +72,8 @@
+From 7c2d3f57ca58bf5ef612d534dc89987d401ea74a Mon Sep 17 00:00:00 2001
+From: Rick Harris
+Date: Fri, 6 Dec 2013 07:43:03 +1030
+Subject: [PATCH 1/1] List the cursor themes in /usr/share/cursors/xorg-x11
+
+Gentoo installs cursor themes in both /usr/share/cursors/xorg-x11 and
+/usr/share/icons. Include /usr/share/cursors/xorg-x11 in the theme
+search paths.
+---
+ UnityTweakTool/section/spaghetti/theme.py | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/UnityTweakTool/section/spaghetti/theme.py b/UnityTweakTool/section/spaghetti/theme.py
+index 9ba93bc..69b1333 100644
+--- a/UnityTweakTool/section/spaghetti/theme.py
++++ b/UnityTweakTool/section/spaghetti/theme.py
+@@ -77,6 +77,8 @@ class Themesettings ():
  
          sysithdir='/usr/share/icons'
          systemiconthemes= [(theme.capitalize(),os.path.join(sysithdir,theme)) for theme in os.listdir(sysithdir) if os.path.isdir(os.path.join(sysithdir,theme))]
@@ -10,7 +23,7 @@ diff -urN unity-tweak-tool/UnityTweakTool/section/spaghetti/theme.py unity-tweak
          to_be_hidden=[('Loginicons','/usr/share/icons/LoginIcons'),('Unity-webapps-applications','/usr/share/icons/unity-webapps-applications')]
          for item in to_be_hidden:
              try:
-@@ -83,7 +85,7 @@
+@@ -88,7 +90,7 @@ class Themesettings ():
              usericonthemes=[(theme.capitalize(),os.path.join(uithdir,theme)) for theme in os.listdir(uithdir) if os.path.isdir(os.path.join(uithdir,theme))]
          except OSError as e:
              usericonthemes=[]
@@ -19,3 +32,6 @@ diff -urN unity-tweak-tool/UnityTweakTool/section/spaghetti/theme.py unity-tweak
          allithemes.sort()
          self.iconthemes={}
          self.cursorthemes={}
+-- 
+2.56.1
+

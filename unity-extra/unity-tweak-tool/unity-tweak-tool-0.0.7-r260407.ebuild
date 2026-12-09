@@ -46,22 +46,11 @@ PDEPEND="
 "
 
 PATCHES=(
-	# Include /usr/share/cursors/xorg-x11/ in the cursor theme search paths, because #
-	#  Gentoo installs cursor themes in both /usr/share/cursors/xorg-x11/ and /usr/share/icons/ #
-	"${FILESDIR}"/xorg-cursor-themes-path.diff
-
-	# Also set com.canonical.Unity.Interface cursor-scale-factor for large cursors. #
-	#  Unity computes the com.ubuntu.user-interface.desktop cursor-size, which #
-	#  unity-settings-daemon uses, from it and overwrites it at every start #
-	"${FILESDIR}"/unity-cursor-scale-factor.diff
-
-	# Remove the 'Search online sources' option. The Dash no longer searches #
-	#  online sources #
-	"${FILESDIR}"/remove-online-search.diff
-
-	# Remove the 'Show "More Suggestions"' option. The applications lens no #
-	#  longer suggests apps from the Software Center #
-	"${FILESDIR}"/remove-more-suggestions.diff
+	"${FILESDIR}"/remove-more-suggestions.patch
+	"${FILESDIR}"/remove-online-search.patch
+	"${FILESDIR}"/theme-lists.patch
+	"${FILESDIR}"/unity-cursor-scale-factor.patch
+	"${FILESDIR}"/xorg-cursor-themes-path.patch
 )
 
 src_prepare() {
@@ -88,18 +77,6 @@ src_prepare() {
 	grep -Fq "'${EPREFIX}/usr/'" setup.py || die
 	! grep -Fq "compile_schemas(self" setup.py || die
 
-	# List the themes that the Appearance panel of unity-control-center #
-	#  offers. Upstream lists the themes that have the gtk-2.0, gtk-3.0 and #
-	#  metacity-1 directories, and none of them has all three #
-	sed -i \
-		-e "s/required=\[.*]/required=['Ambiance','Radiance','Yaru','Yaru-dark']/" \
-		-e "/for req in required/s/if all(.*):/if os.path.split(theme[1])[1] in required:/" \
-		UnityTweakTool/section/spaghetti/theme.py || die
-	grep -Fq "required=['Ambiance','Radiance','Yaru','Yaru-dark']" \
-		UnityTweakTool/section/spaghetti/theme.py || die
-	grep -Fq "if os.path.split(theme[1])[1] in required:" \
-		UnityTweakTool/section/spaghetti/theme.py || die
-
 	# Remove Apport support #
 	rm debian/source_unity-tweak-tool.py || die
 
@@ -117,8 +94,7 @@ src_prepare() {
 		! grep -Fq "FilesLens" UnityTweakTool/section/spaghetti/gsettings.py || die
 	fi
 
-	# Remove HUD support #
-	! use hud && eapply "${FILESDIR}"/remove-hud.diff
+	! use hud && eapply "${FILESDIR}"/remove-hud.patch
 
 	ubuntu-versionator_src_prepare
 }

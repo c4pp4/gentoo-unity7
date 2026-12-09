@@ -1,9 +1,24 @@
-diff -Nur a/UnityTweakTool/section/unity.py b/UnityTweakTool/section/unity.py
---- a/UnityTweakTool/section/unity.py	2026-12-02 12:05:37.202249706 +0100
-+++ b/UnityTweakTool/section/unity.py	2026-12-02 11:29:49.157479779 +0100
-@@ -305,17 +305,6 @@
-     'dependants': []
- })
+From 6c47acebdfb6e1374062a9cfa91879486b143055 Mon Sep 17 00:00:00 2001
+From: c4pp4
+Date: Wed, 9 Dec 2026 21:07:09 +0100
+Subject: [PATCH 1/1] Remove the 'Show "More Suggestions"' option
+
+The applications lens no longer suggests apps from the Software Center.
+Remove the check box and its display-available-apps setting.
+
+Signed-off-by: c4pp4
+---
+ UnityTweakTool/section/unity.py | 12 ------------
+ data/unity.ui                   | 17 -----------------
+ 2 files changed, 29 deletions(-)
+
+diff --git a/UnityTweakTool/section/unity.py b/UnityTweakTool/section/unity.py
+index ced1240..4f62c1e 100644
+--- a/UnityTweakTool/section/unity.py
++++ b/UnityTweakTool/section/unity.py
+@@ -318,17 +318,6 @@ check_suggestions= CheckBox({
+ 
+ 
  
 -check_show_available_apps= CheckBox({
 -    'id'        : 'check_show_available_apps',
@@ -19,18 +34,19 @@ diff -Nur a/UnityTweakTool/section/unity.py b/UnityTweakTool/section/unity.py
  check_show_recent_apps= CheckBox({
      'id'        : 'check_show_recent_apps',
      'builder'   : Unity.builder,
-@@ -346,7 +335,6 @@
-                radio_dash_blur_smart,
+@@ -360,7 +349,6 @@ DashIcons=Tab([sw_dash_blur,
                 radio_dash_blur_static,
+                check_suggestions,
                 check_show_recent_apps,
 -               check_show_available_apps,
                 check_use_locate])
  
  
-diff -Nur a/data/unity.ui b/data/unity.ui
---- a/data/unity.ui	2026-12-02 12:05:41.092174953 +0100
-+++ b/data/unity.ui	2026-12-02 11:29:37.290686756 +0100
-@@ -1015,23 +1015,6 @@
+diff --git a/data/unity.ui b/data/unity.ui
+index 30a66e3..59aaebb 100644
+--- a/data/unity.ui
++++ b/data/unity.ui
+@@ -1034,23 +1034,6 @@
                      <property name="top_attach">1</property>
                    </packing>
                  </child>
@@ -54,3 +70,6 @@ diff -Nur a/data/unity.ui b/data/unity.ui
                </object>
                <packing>
                  <property name="expand">False</property>
+-- 
+2.56.1
+

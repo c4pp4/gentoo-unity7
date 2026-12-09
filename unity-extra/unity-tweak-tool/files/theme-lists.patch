@@ -1,0 +1,89 @@
+From 4b158dfce643cc91d8e059c8f57785949c79140a Mon Sep 17 00:00:00 2001
+From: c4pp4
+Date: Wed, 9 Dec 2026 21:34:21 +0100
+Subject: [PATCH 1/1] List GTK 3 themes, also from ~/.local/share
+
+Upstream lists the themes that have the gtk-2.0, gtk-3.0 and metacity-1
+directories, and none of the themes of the Appearance panel of
+unity-control-center has gtk-2.0. List the themes that have the gtk-3.0
+and metacity-1 directories.
+
+GTK also looks for themes and icon themes in the user data directory
+(~/.local/share), so list them too. A theme of the same name can be in
+several directories; list each name once, as Unity Tweak Tool saves only
+the name of the selected theme.
+
+libXcursor does not look for cursor themes in the user data directory,
+so cursor themes come only from ~/.icons and /usr/share/icons.
+
+Signed-off-by: c4pp4
+---
+ UnityTweakTool/section/spaghetti/theme.py | 31 +++++++++++++++++------
+ 1 file changed, 23 insertions(+), 8 deletions(-)
+
+diff --git a/UnityTweakTool/section/spaghetti/theme.py b/UnityTweakTool/section/spaghetti/theme.py
+index 8d579bb..9c9207b 100644
+--- a/UnityTweakTool/section/spaghetti/theme.py
++++ b/UnityTweakTool/section/spaghetti/theme.py
+@@ -31,7 +31,7 @@
+ 
+ import os, os.path
+ 
+-from gi.repository import Gtk, Gio
++from gi.repository import Gtk, Gio, GLib
+ 
+ from UnityTweakTool.config.ui import ui
+ from . import unitytweakconfig
+@@ -53,15 +53,20 @@ class Themesettings ():
+             userthemes=[(theme.capitalize(),os.path.join(uthdir,theme)) for theme in os.listdir(uthdir) if os.path.isdir(os.path.join(uthdir,theme))]
+         except OSError as e:
+             userthemes=[]
+-        allthemes=systemthemes+userthemes
++        try:
++            dthdir=os.path.join(GLib.get_user_data_dir(),'themes')
++            datathemes=[(theme.capitalize(),os.path.join(dthdir,theme)) for theme in os.listdir(dthdir) if os.path.isdir(os.path.join(dthdir,theme))]
++        except OSError as e:
++            datathemes=[]
++        allthemes=systemthemes+userthemes+datathemes
+         allthemes.sort()
+-        required=['gtk-2.0','gtk-3.0','metacity-1']
++        required=['gtk-3.0','metacity-1']
+         self.gtkthemes={}
+         self.windowthemes={}
+         for theme in allthemes:
+-            if all([os.path.isdir(os.path.join(theme[1],req)) for req in required]):
++            themename=os.path.split(theme[1])[1]
++            if themename not in self.gtkthemes and all([os.path.isdir(os.path.join(theme[1],req)) for req in required]):
+                 iter=self.gtkthemestore.append(theme)
+-                themename=os.path.split(theme[1])[1]
+                 self.gtkthemes[themename]={'iter':iter,'path':theme[1]}
+                 self.windowthemes[themename]={'iter':iter,'path':theme[1]}
+ 
+@@ -87,11 +92,21 @@ class Themesettings ():
+         allithemes.sort()
+         self.iconthemes={}
+         self.cursorthemes={}
++        # GTK also looks for icon themes in the user data directory, libXcursor
++        # does not look for cursor themes there
++        try:
++            dithdir=os.path.join(GLib.get_user_data_dir(),'icons')
++            dataiconthemes=[(theme.capitalize(),os.path.join(dithdir,theme)) for theme in os.listdir(dithdir) if os.path.isdir(os.path.join(dithdir,theme))]
++        except OSError as e:
++            dataiconthemes=[]
++        for theme in sorted(allithemes+dataiconthemes):
++            themename=os.path.split(theme[1])[1]
++            if themename not in self.iconthemes:
++                iter=self.iconthemestore.append(theme)
++                self.iconthemes[themename]={'iter':iter,'path':theme[1]}
+         for theme in allithemes:
+-            iter=self.iconthemestore.append(theme)
+             themename=os.path.split(theme[1])[1]
+-            self.iconthemes[themename]={'iter':iter,'path':theme[1]}
+-            if os.path.isdir(os.path.join(theme[1],'cursors')):
++            if themename not in self.cursorthemes and os.path.isdir(os.path.join(theme[1],'cursors')):
+                 iter=self.cursorthemestore.append(theme)
+                 self.cursorthemes[themename]={'iter':iter,'path':theme[1]}
+ 
+-- 
+2.56.1
+
